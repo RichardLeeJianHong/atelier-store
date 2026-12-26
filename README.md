@@ -1,36 +1,65 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# Atelier Store
 
-## Getting Started
+Next.js (App Router) + TypeScript + Tailwind CSS, with Better Auth, Drizzle ORM, and Neon Postgres.
 
-First, run the development server:
+## Setup
 
 ```bash
+npm install
+cp .env.example .env.local   # then fill in DATABASE_URL and BETTER_AUTH_SECRET
+npm run db:migrate           # create the catalog tables
+npm run db:seed              # load the sample catalog (safe to re-run)
 npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+`npm run build` prerenders every product page from the database, so it needs `DATABASE_URL` pointing at a migrated and seeded database.
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+## Structure
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```
+src/
+  app/
+    api/auth/[...all]/route.ts   Better Auth route handler
+    products/[slug]/             Product detail page
+    layout.tsx, page.tsx         App shell and homepage
+  db/
+    index.ts                     Drizzle client (Neon HTTP driver), server-only
+    schema.ts                    Drizzle schema entry point (re-exports every table)
+    catalog-schema.ts            categories, products, product_stock + relations
+    seed.ts, seed-data.ts        Sample catalog seed (npm run db:seed)
+  lib/
+    products.ts                  Cached product queries, server-only
+    stock.ts                     Stock rules shared by server and client
+    catalog.ts                   Homepage/navigation content and featured slugs
+    auth.ts                      Better Auth server instance (Drizzle adapter), server-only
+    auth-client.ts               Better Auth React client
+drizzle/                         Generated SQL migrations (committed)
+drizzle.config.ts                drizzle-kit config (reads .env.local)
+```
 
-## Learn More
+## Catalog data model
 
-To learn more about Next.js, take a look at the following resources:
+- `categories`: `slug` (unique), `name`, `sort_order`
+- `products`: `slug` (unique), `category_id` → `categories` (restrict delete), `price_cents` / `compare_at_cents` in integer cents, `badge` enum (`New`, `Limited`), copy fields, and inline image + close-up crop columns
+- `product_stock`: one row per product and size label (`"M"`, `"IT 40"`, `"One size"`), with `position` for display order and `quantity >= 0`. PK `(product_id, size)`, cascades with the product. Sizes are stock labels only, not variants.
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
+## Scripts
 
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
+| Script                  | Purpose                                            |
+| ----------------------- | -------------------------------------------------- |
+| `npm run dev`           | Start dev server                                   |
+| `npm run build`         | Production build (needs a seeded database)         |
+| `npm run lint`          | ESLint                                             |
+| `npm run typecheck`     | TypeScript check                                   |
+| `npm run auth:generate` | Generate Better Auth tables into `src/db/auth-schema.ts` |
+| `npm run db:generate`   | Generate SQL migrations from the schema            |
+| `npm run db:migrate`    | Apply migrations                                   |
+| `npm run db:seed`       | Upsert the sample catalog                          |
+| `npm run db:push`       | Push schema directly (prototyping)                 |
+| `npm run db:studio`     | Open Drizzle Studio                                |
 
-## Deploy on Vercel
+## Next steps
 
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+1. Run `npm run auth:generate`, then re-export the generated tables from `src/db/schema.ts`.
+2. Enable auth methods (e.g. `emailAndPassword`) in `src/lib/auth.ts`.
+3. Run `npm run db:generate && npm run db:migrate`.

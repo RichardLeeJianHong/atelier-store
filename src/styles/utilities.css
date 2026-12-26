@@ -1,0 +1,422 @@
+/*
+ * Reusable primitives as Tailwind utilities, so they work with variants
+ * (md:, hover:) and sit in the utilities layer next to everything else.
+ */
+
+/* ---------- Layout ---------- */
+
+/* Centered page column with fluid side gutters. */
+@utility container-page {
+  width: 100%;
+  max-width: var(--container-page);
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Narrower centered column for editorial or PDP content. */
+@utility container-content {
+  width: 100%;
+  max-width: calc(var(--container-content) + 2 * var(--spacing-gutter));
+  margin-inline: auto;
+  padding-inline: var(--spacing-gutter);
+}
+
+/* Vertical rhythm between page sections. */
+@utility section-y {
+  padding-block: var(--spacing-section);
+}
+
+/* Product listing grid: 2 columns on mobile, 3 on tablet, 4 on desktop. */
+@utility grid-products {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  column-gap: var(--spacing-grid-x);
+  row-gap: var(--spacing-grid-y);
+
+  @variant md {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+
+  @variant lg {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+/* Image well: fixed ratio, neutral backdrop while loading, cropped media. */
+@utility media-frame {
+  position: relative;
+  overflow: hidden;
+  aspect-ratio: var(--aspect-product);
+  background-color: var(--color-surface);
+
+  & > :is(img, video, picture) {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+}
+
+/* Horizontal scroller for carousels and category rails (no JS). */
+@utility scroll-rail {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(70%, 1fr);
+  gap: var(--spacing-grid-x);
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  & > * {
+    scroll-snap-align: start;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @variant md {
+    grid-auto-columns: minmax(40%, 1fr);
+  }
+
+  @variant lg {
+    grid-auto-columns: minmax(calc(25% - var(--spacing-grid-x)), 1fr);
+  }
+}
+
+/* Visually hidden but available to screen readers. */
+@utility visually-hidden {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  padding: 0;
+  margin: -1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border-width: 0;
+}
+
+/* ---------- Typography ---------- */
+
+@utility type-display {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-display);
+  line-height: var(--text-display--line-height);
+  letter-spacing: var(--text-display--letter-spacing);
+  text-wrap: balance;
+}
+
+@utility type-headline {
+  font-family: var(--font-serif);
+  font-weight: 400;
+  font-size: var(--text-headline);
+  line-height: var(--text-headline--line-height);
+  letter-spacing: var(--text-headline--letter-spacing);
+  text-wrap: balance;
+}
+
+@utility type-title {
+  font-family: var(--font-sans);
+  font-weight: 400;
+  font-size: var(--text-title);
+  line-height: var(--text-title--line-height);
+}
+
+@utility type-body {
+  font-family: var(--font-sans);
+  font-size: var(--text-body);
+  line-height: var(--text-body--line-height);
+  text-wrap: pretty;
+}
+
+@utility type-caption {
+  font-family: var(--font-sans);
+  font-size: var(--text-caption);
+  line-height: var(--text-caption--line-height);
+}
+
+/* Nav items, eyebrows, buttons, badges. */
+@utility type-label {
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--text-label);
+  line-height: var(--text-label--line-height);
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+}
+
+/* Underlined text link that thins on hover. */
+@utility link-underline {
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.3em;
+  transition: text-decoration-color 200ms var(--ease-standard);
+
+  &:hover {
+    text-decoration-color: transparent;
+  }
+}
+
+/* Navigation item with a hairline that draws in from the left on hover/current page. */
+@utility nav-link {
+  position: relative;
+  display: inline-block;
+  padding-block: 0.375rem;
+
+  &::after {
+    content: "";
+    position: absolute;
+    inset-inline: 0;
+    bottom: 0;
+    height: 1px;
+    background-color: currentColor;
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform 300ms var(--ease-standard);
+  }
+
+  &:hover::after,
+  &[aria-current="page"]::after {
+    transform: scaleX(1);
+  }
+}
+
+/* ---------- Product detail ---------- */
+
+/*
+ * PDP image list: swipeable full-width rail on small screens, a vertical
+ * stack on desktop (the info column beside it is sticky).
+ */
+@utility pdp-gallery {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 100%;
+  gap: 2px;
+  overflow-x: auto;
+  overscroll-behavior-x: contain;
+  scroll-snap-type: x mandatory;
+  scrollbar-width: none;
+
+  & > * {
+    scroll-snap-align: start;
+  }
+
+  &::-webkit-scrollbar {
+    display: none;
+  }
+
+  @variant md {
+    grid-auto-columns: calc(50% - 1px);
+  }
+
+  @variant lg {
+    grid-auto-flow: row;
+    grid-auto-columns: auto;
+    overflow: visible;
+  }
+}
+
+/*
+ * Size swatch label for a visually hidden radio placed right before it
+ * (`peer`). Square, hairline border; ink when checked, struck through when
+ * the radio is disabled (sold out).
+ */
+@utility size-option {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  height: var(--spacing-control);
+  border: 1px solid var(--color-line);
+  font-size: var(--text-caption);
+  cursor: pointer;
+  user-select: none;
+  transition:
+    border-color 150ms var(--ease-standard),
+    background-color 150ms var(--ease-standard),
+    color 150ms var(--ease-standard);
+
+  &:hover {
+    border-color: var(--color-ink);
+  }
+
+  :checked + & {
+    background-color: var(--color-ink);
+    border-color: var(--color-ink);
+    color: var(--color-ink-inverse);
+  }
+
+  :focus-visible + & {
+    outline: 1px solid var(--color-ink);
+    outline-offset: 2px;
+  }
+
+  :disabled + & {
+    cursor: not-allowed;
+    color: var(--color-ink-subtle);
+    border-color: var(--color-line);
+    background-color: transparent;
+    text-decoration: line-through;
+  }
+}
+
+/* ---------- Overlays ---------- */
+
+/*
+ * Side drawer for a native [popover] element: slides in from the left,
+ * dims the page behind it. Falls back to an instant show where
+ * @starting-style / allow-discrete aren't supported.
+ */
+@utility drawer {
+  position: fixed;
+  inset: 0 auto 0 0;
+  width: min(24rem, 88vw);
+  height: 100dvh;
+  max-height: none;
+  margin: 0;
+  padding: 0;
+  border: 0;
+  overflow-y: auto;
+  background-color: var(--color-canvas);
+  color: var(--color-ink);
+  translate: -100% 0;
+  transition:
+    translate 400ms var(--ease-emphasized),
+    overlay 400ms allow-discrete,
+    display 400ms allow-discrete;
+
+  &:popover-open {
+    translate: 0 0;
+
+    @starting-style {
+      translate: -100% 0;
+    }
+  }
+
+  &::backdrop {
+    background-color: transparent;
+    transition:
+      background-color 400ms var(--ease-standard),
+      overlay 400ms allow-discrete,
+      display 400ms allow-discrete;
+  }
+
+  &:popover-open::backdrop {
+    background-color: var(--color-overlay);
+
+    @starting-style {
+      background-color: transparent;
+    }
+  }
+}
+
+/* ---------- Buttons ----------
+ * Compose: `btn btn-primary`, `btn btn-secondary btn-sm`, `btn btn-primary w-full`.
+ * Sizes set custom properties only, so they never conflict with the base.
+ */
+
+@utility btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.625rem;
+  height: var(--btn-height, var(--spacing-control));
+  padding-inline: var(--btn-padding-x, 2rem);
+  border: 1px solid transparent;
+  border-radius: var(--radius-control);
+  font-family: var(--font-sans);
+  font-weight: 500;
+  font-size: var(--text-label);
+  line-height: 1;
+  letter-spacing: var(--tracking-label);
+  text-transform: uppercase;
+  white-space: nowrap;
+  cursor: pointer;
+  user-select: none;
+  transition-property: color, background-color, border-color;
+  transition-duration: 200ms;
+  transition-timing-function: var(--ease-standard);
+
+  &:disabled,
+  &[aria-disabled="true"] {
+    cursor: not-allowed;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+}
+
+@utility btn-primary {
+  background-color: var(--color-ink);
+  border-color: var(--color-ink);
+  color: var(--color-ink-inverse);
+
+  &:hover {
+    background-color: var(--color-ink-hover);
+    border-color: var(--color-ink-hover);
+  }
+}
+
+@utility btn-secondary {
+  background-color: transparent;
+  border-color: var(--color-ink);
+  color: var(--color-ink);
+
+  &:hover {
+    background-color: var(--color-ink);
+    color: var(--color-ink-inverse);
+  }
+}
+
+/* For use over imagery. */
+@utility btn-inverse {
+  background-color: var(--color-canvas);
+  border-color: var(--color-canvas);
+  color: var(--color-ink);
+
+  &:hover {
+    background-color: transparent;
+    color: var(--color-ink-inverse);
+  }
+}
+
+/* Text-only action with an underline, same type as other buttons. */
+@utility btn-text {
+  --btn-height: auto;
+  --btn-padding-x: 0;
+  background-color: transparent;
+  color: inherit; /* follows its context, e.g. white over imagery */
+  text-decoration-line: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.45em;
+
+  &:hover {
+    text-decoration-color: transparent;
+  }
+}
+
+@utility btn-sm {
+  --btn-height: var(--spacing-control-sm);
+  --btn-padding-x: 1.25rem;
+}
+
+@utility btn-lg {
+  --btn-height: var(--spacing-control-lg);
+  --btn-padding-x: 2.5rem;
+}
+
+/* Square icon-only button (header search/bag/account). Pair with aria-label. */
+@utility btn-icon {
+  --btn-height: var(--spacing-control-sm);
+  --btn-padding-x: 0;
+  width: var(--btn-height);
+  background-color: transparent;
+  color: var(--color-ink);
+
+  & > svg {
+    width: var(--spacing-icon);
+    height: var(--spacing-icon);
+  }
+}
