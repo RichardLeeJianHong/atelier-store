@@ -7,6 +7,11 @@ import { nextCookies } from "better-auth/next-js";
 import { db } from "@/db";
 import * as schema from "@/db/schema";
 
+import { assertStrongAuthSecrets } from "./auth-secret";
+
+// Fail fast on a guessable secret; Better Auth itself would only warn.
+assertStrongAuthSecrets();
+
 export const auth = betterAuth({
   database: drizzleAdapter(db, {
     provider: "pg",
